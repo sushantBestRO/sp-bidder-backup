@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Live enquiries · BRL Bids</title>
+<style>
+:root{--bg:#f2f3f0;--card:#fff;--ink:#16222b;--mute:#66737c;--line:#e1e4df;--ok:#17794a;--okbg:#e4f3ea;--warn:#b4440c;--warnbg:#fde9dc;--hot:#c0261f;--hotbg:#fbe0de;--accent:#1d4e6b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--card:#18232b;--ink:#e8edf0;--mute:#8d9ba4;--line:#26343d;--ok:#5fd394;--okbg:#14301f;--warn:#f0a070;--warnbg:#3a2314;--hot:#ff8a82;--hotbg:#3d1a18;--accent:#8cc3e0}}
+:root[data-theme="dark"]{--bg:#10181e;--card:#18232b;--ink:#e8edf0;--mute:#8d9ba4;--line:#26343d;--ok:#5fd394;--okbg:#14301f;--warn:#f0a070;--warnbg:#3a2314;--hot:#ff8a82;--hotbg:#3d1a18;--accent:#8cc3e0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.1px}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.scope{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
+.scope select{flex:1;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.stats{display:flex;gap:8px;margin-top:10px}
+.chip{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.chip b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.chip span{font-size:12px;color:var(--mute)}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+main{padding:10px 12px 28px;display:flex;flex-direction:column;gap:10px}
+.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:11px 12px}
+.row.warn{border-left-color:var(--warn)}.row.hot{border-left-color:var(--hot)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cust{font-weight:700}.ids{color:var(--mute);font-size:12.5px;margin-top:1px}
+.clock{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{display:block;font-size:19px;line-height:1.1}
+.clock span{font-size:12px;color:var(--mute)}
+.row.hot .clock b{color:var(--hot)}.row.warn .clock b{color:var(--warn)}
+.route{margin:9px 0 8px;padding-left:16px;position:relative;font-size:14px}
+.route::before{content:"";position:absolute;left:4px;top:7px;bottom:7px;border-left:2px dotted var(--mute)}
+.route div{position:relative}.route div::before{content:"";position:absolute;left:-16px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.route div+div{margin-top:3px}.route div+div::before{background:var(--ink)}
+.route small{color:var(--mute);font-size:12px;margin-right:5px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.veh{font-size:13.5px}.veh b{font-variant-numeric:tabular-nums}
+.pill{font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--okbg);color:var(--ok)}
+.pill.no{background:var(--warnbg);color:var(--warn)}.hot .pill.no{background:var(--hotbg);color:var(--hot)}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns a{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:14px;padding:9px 6px;border-radius:9px;border:1px solid var(--accent);color:var(--accent)}
+.btns a.main{background:var(--accent);color:var(--card)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.note{margin:4px 2px 0;font-size:12px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Live enquiries</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="stats">
+    <button class="chip" id="fAll" aria-pressed="true"><b id="nAll">0</b><span>Live now</span></button>
+    <button class="chip" id="fNo" aria-pressed="false"><b id="nNo">0</b><span>Rate not sent</span></button>
+  </div>
+</header>
+<main id="list"></main>
+<script>
+var rows=[],off=0,only=false,title='',loaded=false,m=60000;
+var $=function(i){return document.getElementById(i)};
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
+function fmtT(ms){if(ms<=0)return 'Closed';var s=Math.floor(ms/1000),h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60;return h?h+'h '+mi+'m':mi+'m '+(se<10?'0':'')+se+'s'}
+function rs(n){return 'Rs '+Number(n).toLocaleString('en-IN')}
+function render(){
+  var t=Date.now()+off,live=rows.filter(function(r){return r.closesAt>t});
+  var no=live.filter(function(r){return r.rate==null});
+  $('nAll').textContent=live.length;$('nNo').textContent=no.length;
+  $('title').textContent=title||'Live enquiries';
+  if(loaded)$('sub').textContent='Soonest closing first';
+  var show=only?no:live;
+  $('list').innerHTML=show.length?show.map(function(r){
+    var left=r.closesAt-t,urgent=r.rate==null&&left<10*m?'hot':(r.rate==null?'warn':'');
+    var close=new Date(r.closesAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    return '<section class="row '+urgent+'"><div class="top"><div><div class="cust">'+esc(r.customer)+'</div><div class="ids">'+esc(r.loadId)+' · '+esc(r.platform)+'</div></div>'+
+    '<div class="clock"><b>'+fmtT(left)+'</b><span>closes '+esc(close)+'</span></div></div>'+
+    '<div class="route"><div><small>From</small>'+esc(r.from)+'</div><div><small>To</small>'+esc(r.to)+'</div></div>'+
+    '<div class="foot"><div class="veh">'+esc(r.vehicle)+'</div>'+
+    (r.rate==null?'<span class="pill no">Not sent</span>':'<span class="pill">Market rate '+rs(r.rate)+'</span>')+'</div>'+
+    '<div class="btns"><a class="main" href="'+esc(r.link)+'">'+(r.rate==null?'Enter market rate':'Change rate')+'</a>'+(r.gcLink?'<a href="'+esc(r.gcLink)+'">GoComet</a>':'')+'</div></section>'}).join(''):
+    '<div class="empty">'+(!loaded?'':(only?'Every live enquiry has a market rate.':'No live enquiries right now.'))+'</div>';
+}
+function load(){
+  fetch(location.pathname.replace(/\/$/,'')+'/data',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    rows=j.rows||[];title=j.title||'';off=j.serverTime-Date.now();loaded=true;render();
+  }).catch(function(){$('sub').textContent='Could not refresh. Retrying…'});
+}
+$('fAll').onclick=function(){only=false;$('fAll').setAttribute('aria-pressed','true');$('fNo').setAttribute('aria-pressed','false');render()};
+$('fNo').onclick=function(){only=true;$('fNo').setAttribute('aria-pressed','true');$('fAll').setAttribute('aria-pressed','false');render()};
+load();setInterval(load,15000);setInterval(render,1000);
+</script>
+</body>
+</html>
